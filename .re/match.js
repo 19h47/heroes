@@ -1,4 +1,4 @@
-// node .re/match.js <dir> [data set number] — replays .HRO files written by the real Heroes.exe in one session.
+// node .re/match.js <dir> [data set] — replays .HRO files written by the real Heroes.exe in one session.
 // The first RND of a character draws its experience points, so the printed X.P. narrows the RND state the
 // character started from down to a handful of values; each one is replayed through heroes-js and the
 // rendered sheet is compared line by line with the original (the date line excepted).
@@ -41,9 +41,14 @@ const readDat = (file) => {
 		output: rec(35),
 	};
 };
-// Optional second argument: the number of a shipped data set (HEROESn.DAT) or a .DAT file, otherwise HEROES.DAT.
+// Optional second argument: the number of a shipped data set (HEROESn.DAT) or a .DAT file. Otherwise the session's
+// own data set: start.DAT, which .re/capture.sh keeps before the control panel can rewrite HEROES.DAT, then
+// HEROES.DAT, then the shipped settings.
 const choice = process.argv[3];
-const settings = !choice ? H.DEFAULT_SETTINGS : /\.dat$/i.test(choice) ? readDat(choice) : H.PRESETS[Number(choice) - 1];
+const sessionDat = ['start.DAT', 'HEROES.DAT'].map((f) => path.join(dir, f)).find((f) => fs.existsSync(f));
+const settings = choice
+	? /\.dat$/i.test(choice) ? readDat(choice) : H.PRESETS[Number(choice) - 1]
+	: sessionDat ? readDat(sessionDat) : H.DEFAULT_SETTINGS;
 
 const MUL = 0xfd43fdn;
 const ADD = 0xc39ec3n;
