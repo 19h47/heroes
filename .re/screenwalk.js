@@ -35,11 +35,17 @@ fs.readdirSync(dir).filter((f) => /^S\d+\.SCR$/.test(f)).sort().forEach((f) => {
 	if (m) screens.set(Number(m[1]), { f, b });
 });
 
-const same = (cells, b) => cells.every((line, r) => line.every(([ch, attr], c) => {
-	if (r === 23 && c >= 3 && c <= 12) return true;
-	const i = (r * 80 + c) * 2;
-	return ch.charCodeAt(0) === b[i] && attr === b[i + 1];
-}));
+// A dump without the clock was taken while the bottom rows were redrawn ("Restoring traits ..." among them):
+// those rows are left out.
+const same = (cells, b) => {
+	const redrawing = !/\d\d:\d\d:\d\d/.test(b.filter((_, i) => i % 2 === 0).toString('latin1'));
+	return cells.every((line, r) => line.every(([ch, attr], c) => {
+		if (r === 23 && c >= 3 && c <= 12) return true;
+		if (redrawing && r >= 23) return true;
+		const i = (r * 80 + c) * 2;
+		return ch.charCodeAt(0) === b[i] && attr === b[i + 1];
+	}));
+};
 
 let state = H.createState(settings);
 const clock = { getSeconds: () => startDraws, getMinutes: () => 1 };
