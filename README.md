@@ -20,7 +20,22 @@ So I took it apart. With the help of an AI coding assistant, the two compiled Qu
 
 How the original program works, the format of each of its files and how names are generated are described in [`original/README.md`](original/README.md).
 
-The Python tools of `.re/` are installed with `python3 -m venv .re/venv && .re/venv/bin/pip install -r .re/requirements.txt`. The captures in `.re/dos/` are not versioned: `.re/capture.sh` makes them again with DOSBox Staging.
+The Python tools of `.re/` are installed with `python3 -m venv .re/venv && .re/venv/bin/pip install -r .re/requirements.txt`.
+
+## Checking the port
+
+The port is checked against sessions of the real program, which `.re/capture.sh` records in DOSBox Staging. The captures are not versioned: make them again, then compare.
+
+```sh
+.re/capture.sh HEROES4.DAT 60 .re/dos/set4             # 60 sheets of data set 4, one P per sheet
+node .re/match.js .re/dos/set4                         # each sheet against the port
+SCRDUMP=1 .re/capture.sh HEROES.DAT 40 .re/dos/scr     # 40 sheets of the shipped settings, every screen dumped
+node .re/screenwalk.js .re/dos/scr <n>                 # the whole session, screen by screen
+SEQ='c n f esc' SCRDUMP=1 .re/capture.sh HEROES.DAT 0 .re/dos/cp
+node .re/cpmatch.js .re/dos/cp N F '\x1b'              # the control panel, key by key
+```
+
+`match.js` reads the data set of the session. `screenwalk.js` needs _n_, the draws made at start-up, which `match.js` prints as "#1 starts _n_ draws after start-up". `cpmatch.js` takes the keys typed in the panel, letters in capitals since the capture turns Caps Lock on. The last sheet of a capture can be cut short, since DOSBox is stopped while it is still writing. What no capture reaches is not checked; the one known difference with the original, the keys read while the traits are loaded, is described in [`original/README.md`](original/README.md).
 
 ## In a terminal
 
