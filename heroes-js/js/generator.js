@@ -48,6 +48,8 @@ window.Heroes = window.Heroes || {};
 	};
 
 	// HEROES.TRT loader (GOSUB a0d0). The closing "9END|" line is dropped from the count.
+	// The original reads a key after each series, and Esc there cuts the pool short: a loading that takes no
+	// time leaves no key to read (see original/README.md).
 	const loadTraits = (RND) => H.TRAITS.map(({ mods, options }) => {
 		let k = 0;
 		while (k < options.length - 1 && !(RND() < f(0.5))) k++;

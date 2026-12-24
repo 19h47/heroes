@@ -151,6 +151,13 @@ example:
 
 The shipped file has 196 series, that is 426 traits.
 
+The program reads the file at start-up, then again whenever three quarters of the series read have been used
+("Restoring traits ..." at the bottom of the screen). After each series, the loader reads the keyboard: once
+more than 20 series are read, **Esc** stops the loading, and the characters draw from those series only (less
+the last one, which the loader drops as it drops the `END|` line); any other key pressed meanwhile is lost.
+On a slow PC this spared the wait. The web port reads the file at once, so no key can arrive during the
+loading, and it does not reproduce this.
+
 ## `HEROES.CLR` — the colours
 
 6 bytes: three 16-bit integers, the colour of the text, of the background, and of the frame and labels (VGA
