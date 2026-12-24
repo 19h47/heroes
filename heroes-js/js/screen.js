@@ -19,6 +19,7 @@ window.Heroes = window.Heroes || {};
 	// Cells hold CP437 codes as in video memory; these are the ones the program writes.
 	const CP437 = { 0x94: 'ö', 0xb3: '│', 0xbf: '┐', 0xc0: '└', 0xd9: '┘', 0xda: '┌', 0xba: '║', 0xbb: '╗', 0xbc: '╝', 0xc4: '─', 0xc8: '╚', 0xc9: '╔', 0xcd: '═', 0xf0: '≡', 0xf9: '∙', 0xfa: '·', 0xfe: '■' };
 	const glyph = (ch) => CP437[ch.charCodeAt(0)] || ch;
+	H.glyph = glyph;
 
 	// PRINT, LOCATE, COLOR and TAB of the QuickBASIC runtime on a colour text page.
 	const page = () => {

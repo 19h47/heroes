@@ -6,7 +6,7 @@ const vm = require('vm');
 const context = { window: {}, console, structuredClone };
 context.window = context;
 vm.createContext(context);
-['data', 'original', 'traits', 'rng', 'generator', 'render', 'screen', 'panel'].forEach((file) => {
+['data', 'original', 'traits', 'rng', 'generator', 'render', 'screen', 'panel', 'program'].forEach((file) => {
 	vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', `${file}.js`), 'utf8'), context, { filename: `${file}.js` });
 });
 const H = context.Heroes;
@@ -67,6 +67,56 @@ H.PRESETS.forEach((settings) => {
 	} catch (error) {
 		failures.push({ set: settings.label, problems: [`panel settings: ${error.message}`] });
 	}
+});
+
+// The main program on every shipped data set, with a clock that moves only between keys: the screens stay 80×25,
+// "P" reaches the printer and a file, the panel hands back the next output, and Esc leads to DOS by the confirm letter.
+const PROGRAM_KEYS = [' ', 'A', '~', 'X', 'P', 'P', ' ', 'C', '$', '\x1b', 'P', 'P', 'C', '$', '\x1b', 'P', 'Escape', '?', 'Escape'];
+H.PRESETS.forEach((settings) => {
+	let time = 0;
+	let frames = [];
+	let shown;
+	const seen = { print: 0, saveHro: 0, saveHtml: 0, dos: 0 };
+	const program = H.createProgram({
+		settings: H.normalizeSettings(settings),
+		slots: structuredClone(H.PRESETS),
+		colors: H.DEFAULT_COLORS,
+		now: () => time,
+		defer: (fn) => frames.push(fn),
+		io: {
+			draw: (cells) => {
+				shown = cells;
+				if (!cells) seen.dos++;
+				else if (cells.length !== 25 || cells.some((line) => line.length !== 80) || /\b(NaN|undefined|null)\b/.test(H.screenText(cells))) {
+					failures.push({ set: settings.label, problems: [`program screen in mode ${program.mode}`] });
+				}
+			},
+			character: () => {},
+			print: () => seen.print++,
+			saveHro: () => seen.saveHro++,
+			saveHtml: () => seen.saveHtml++,
+			beep: () => {},
+			storeColors: () => {},
+			storeSlots: () => {},
+			storeSettings: () => {},
+		},
+	});
+	const key = (k) => {
+		time += 800;
+		if (program.mode === 'panel') program.panelPress(k);
+		else program.press(k);
+		const pending = frames;
+		frames = [];
+		pending.forEach((fn) => fn());
+	};
+	program.start();
+	PROGRAM_KEYS.forEach(key);
+	const [, letter] = H.screenText(shown).match(/Press `(.)' To Confirm Exit/) || [];
+	if (program.mode !== 'exit' || !letter) failures.push({ set: settings.label, problems: [`Esc leads to ${program.mode}`] });
+	key(letter ? letter.toLowerCase() : ' ');
+	key(' ');
+	if (!seen.dos || program.mode !== 'main' || program.current.number !== 1) failures.push({ set: settings.label, problems: ['no way out to DOS and back'] });
+	if (!seen.print || !(seen.saveHro + seen.saveHtml)) failures.push({ set: settings.label, problems: [`outputs ${JSON.stringify(seen)}`] });
 });
 
 const top = (obj) => Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 15).map(([k, v]) => `${k}: ${v}`).join(', ');

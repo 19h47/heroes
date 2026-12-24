@@ -15,12 +15,16 @@ So I took it apart. With the help of an AI coding assistant, the two compiled Qu
 | Folder       | Contents                                                                                      |
 | ------------ | --------------------------------------------------------------------------------------------- |
 | `original/`  | The original program, as it was; it runs in DOSBox (`HEROES.EXE`)                            |
-| `heroes-js/` | The web port: open `index.html`; `node heroes-js/test/smoke.js` runs the tests                |
+| `heroes-js/` | The port: open `index.html`, or run `node heroes-js/cli.js` in a terminal; `node heroes-js/test/smoke.js` runs the tests |
 | `.re/`       | The reverse engineering: decompiled code (`*.bas`), disassembly and tools that compare the port with the original |
 
 How the original program works, the format of each of its files and how names are generated are described in [`original/README.md`](original/README.md).
 
 The Python tools of `.re/` are installed with `python3 -m venv .re/venv && .re/venv/bin/pip install -r .re/requirements.txt`. The captures in `.re/dos/` are not versioned: `.re/capture.sh` makes them again with DOSBox Staging.
+
+## In a terminal
+
+`node heroes-js/cli.js` runs HEROES in a terminal of 80×25 or more, as it ran under DOS; Esc and the confirm letter exit back to the shell. The printer is the file `HEROES.PRN` and the `.HRO` and HTML files are written to the current directory, in CP437 like the original's; the settings are kept in `~/.heroes.json`. Alt+1, Alt+2 and Alt+3 need the terminal to send Alt as Esc (on a Mac, Option set to act as Meta or Esc+).
 
 ## GitHub Pages
 
