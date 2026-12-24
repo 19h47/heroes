@@ -53,8 +53,9 @@ changes them, one key per setting:
 | F1 to F12 | Load `HEROES1.DAT` to `HEROES12.DAT`                        |
 
 Four hidden keys, not in the menu: **!** (superheroes, no racial level limits), **@** (favour one ability
-score, and so the classes that depend on it), **#** (force the sub-race, see below) and **$** or Backspace
-(output file type). **Esc** saves `HEROES.DAT` and starts `Heroes.exe` again.
+score, and so the classes that depend on it), **#** (force the sub-race, see below) and **$** (output: switches
+between the printer and a `.HRO` file; Backspace chooses a `.HTM` file). **Esc** saves `HEROES.DAT` and starts
+`Heroes.exe` again.
 
 ### The hidden # key: forced sub-race
 
@@ -72,7 +73,7 @@ Each press of **#** adds 1 to record 3 of `HEROES.DAT`, from 0 to 20, then back 
 | 7       | Human Quarter-Elf                                                                                                                                                       |
 | 8 to 18 | None: drawn at random                                                                                                                                                   |
 | 19      | None: drawn at random; every human who could be a fighter becomes an **anti-paladin**                                                                                   |
-| 20      | None: drawn at random; every human who could be a fighter becomes a **paladin** (still an anti-paladin half the time, unless the Good / Evil limit is Good or Non-Evil) |
+| 20      | None: drawn at random; every human who could be a fighter becomes a **paladin** (an anti-paladin half the time without limit, always with the Evil limit, never with Good or Non-Evil) |
 
 - A family that has fewer sub-races than the value draws one at random: at 4, dwarves and halflings, which have
   three, are random. Half-elves have a single sub-race, Three-Quarter-Elf, which the key does not change, and
@@ -80,9 +81,10 @@ Each press of **#** adds 1 to record 3 of `HEROES.DAT`, from 0 to 20, then back 
 - The variants inside a sub-race stay random: the coat of a centaur, the Kenku colours, the Half-Goblin kinds.
 - At 19 and 20, the human gets at least the ability scores a paladin needs (Str 11, Int 8, Wis 12, Con 8, Cha 16)
   and a Lawful Good alignment, before the paladin rules apply; an anti-paladin then turns Chaotic Evil.
-- Any value other than 0 also changes the random sequence: the program draws `value + 2` random numbers at
-  start-up and before each character, so the same moment gives a different character.
-- With an even value, a burst (**~**) stops by itself on a rare character: a paladin, a barbarian, a
+- Any value other than 0 also changes the random sequence: the program draws `value + 2` random numbers twice
+  for each character, before its experience points and before its race, so the same moment gives a different
+  character.
+- With an even value (2 to 20), a burst (**~**) stops by itself on a rare character: a paladin, a barbarian, a
   ranger-cleric, or a character whose first traits include "Vampiric" or one starting with "True".
 
 ## `HEROES.DAT` — the current settings
@@ -142,19 +144,24 @@ example:
 200020Very healthy (C+2, S+2)\Sickly (C-2, S-2)|
 ```
 
-- the six digits are the ability score modifiers, in the order Strength, Intelligence, Wisdom, Dexterity,
-  Constitution, Charisma; `9` means "no modifier";
+- the six digits, 0 to 5, are the ability score modifiers, in the order Strength, Intelligence, Wisdom,
+  Dexterity, Constitution, Charisma; a series without modifiers starts with a single `9` instead;
 - `\` separates the variants of a series (the modifiers are reversed); `|` ends the series;
 - `*` marks a limited trait, `^` a trait for humanoids only, `+` a trait that "Great" can be added to; the
   `___` are to be filled in by hand;
-- `END|` ends the data, followed by a notice. The program accepts at most 200 series.
+- `9END|` ends the data, followed by a notice. The program uses at most 198 series: it stops after the 199th
+  and drops it, as it drops the `9END|` line.
 
-The shipped file has 196 series, that is 426 traits.
+The shipped file has 196 series, that is 426 traits; 180 of them start with `9`.
+
+The loader reads the first digit six times, since its position in the file does not move between them: every
+ability score gets the first modifier. "Clever (I+4)", coded `040000`, changes nothing, and "Very healthy
+(C+2, S+2)", coded `200020`, adds 2 to all six. The web port does the same.
 
 The program reads the file at start-up, then again whenever three quarters of the series read have been used
 ("Restoring traits ..." at the bottom of the screen). After each series, the loader reads the keyboard: once
 more than 20 series are read, **Esc** stops the loading, and the characters draw from those series only (less
-the last one, which the loader drops as it drops the `END|` line); any other key pressed meanwhile is lost.
+the last one, which the loader drops as it drops the `9END|` line); any other key pressed meanwhile is lost.
 On a slow PC this spared the wait. The web port reads the file at once, so no key can arrive during the
 loading, and it does not reproduce this.
 
@@ -195,14 +202,14 @@ compiled into `Heroes.exe`. Neither the race nor the sex influences the name its
    | Title                    | Who gets it                                            |
    | ------------------------ | ------------------------------------------------------ |
    | `Sir` / `Dame`           | paladins                                               |
-   | `Master` / `Mistress`    | single-class magic-users above level 8                 |
+   | `Master` / `Mistress`    | monks above level 8                                    |
    | `Mr.` / `Ms.`            | brownies                                               |
    | `Agent`                  | tabaxi assassins                                       |
    | `the Elder` (at the end) | white elves with more than a million experience points |
 
 Example from a sheet of the real program: "Inis Yamarf".
 
-**Without names** (N set to "No"), the number of words is still drawn, which uses up a random number and
+**Without names** (N set to "No"), the number of words is still drawn, which uses up two random numbers and
 shifts everything after it; the name then stays empty and the titles are not added, except "the Elder". The
 `.HRO` sheet leaves a blank instead of the name and the HTML sheet shows `NPC Name _________________`.
 
@@ -214,6 +221,9 @@ otherwise the following characters would differ.
 
 - **`.HRO`**: the character sheet as text (80 columns), named after the character: `_` followed by the first
   seven letters of the name, spaces replaced by `_` (e.g. `_LIMMICH.HRO`).
-- **`.HTM`**: the same sheet as HTML, named after the first eight letters of the name.
+- **`.HTM`**: the same sheet as HTML, named after the first eight letters of the name, spaces and dots
+  replaced by `_` in the first seven.
+- Both leave out the titles `Agent`, `Mr.` and `Ms.`; a character without a name is named after its number,
+  with the space `STR$` puts before it (`__1.HRO`, `_1.HTM`).
 - **Printer**: the sheet is sent to LPT1, with printer codes (double-width lines). The spell table triggers an
   error 52 in the original program there, which shows a message and waits for a key.
