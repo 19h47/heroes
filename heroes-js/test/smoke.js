@@ -78,7 +78,7 @@ H.PRESETS.forEach((settings) => {
 	let shown;
 	const seen = { print: 0, saveHro: 0, saveHtml: 0, dos: 0 };
 	const program = H.createProgram({
-		settings: H.normalizeSettings(settings),
+		settings,
 		slots: structuredClone(H.PRESETS),
 		colors: H.DEFAULT_COLORS,
 		now: () => time,

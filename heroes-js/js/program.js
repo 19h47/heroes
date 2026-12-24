@@ -10,25 +10,6 @@ window.Heroes = window.Heroes || {};
 	const DRAWS_PER_MS = 9.1;
 	const ERROR_52 = ' Unknown Error 52 ; Press Any Key ';
 
-	// HEROES.DAT keeps each X.P. bound as a mantissa in quarters and a power of ten, which the control panel
-	// steps; settings saved by earlier versions only have the amounts.
-	const mantissa = (amount) => {
-		if (!(amount > 0)) return [0, 0];
-		const exp = Math.floor(Math.log10(amount));
-		return [Math.round((amount / 10 ** exp) * 4) / 4, exp];
-	};
-	H.normalizeSettings = (s) => {
-		const n = {
-			...H.DEFAULT_SETTINGS,
-			...s,
-			races: H.DEFAULT_SETTINGS.races.map((d, i) => Number(s.races?.[i] ?? d)),
-			social: H.DEFAULT_SETTINGS.social.map((d, i) => Number(s.social?.[i] ?? d)),
-		};
-		if (s.xpMinMant === undefined) [n.xpMinMant, n.xpMinExp] = mantissa(n.xpMin);
-		if (s.xpMaxMant === undefined) [n.xpMaxMant, n.xpMaxExp] = mantissa(n.xpMax);
-		return n;
-	};
-
 	// io: draw(cells), character(c), print(c), saveHro(c), saveHtml(c), beep(), storeColors(colors),
 	// storeSlots(slots) and storeSettings(settings). draw receives null once the program has exited to DOS.
 	H.createProgram = ({ settings: initialSettings, slots, colors: initialColors, now, defer, io }) => {
@@ -228,7 +209,7 @@ window.Heroes = window.Heroes || {};
 			if (result.colors) setColors(result.colors);
 			if (result.store) io.storeSlots(slots);
 			if (result.exit) {
-				settings = H.normalizeSettings(panel.settings());
+				settings = panel.settings();
 				io.storeSettings(settings);
 				panel = null;
 				start();

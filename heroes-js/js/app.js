@@ -2,8 +2,9 @@
 // settings in localStorage and turns the printer and the files into a print dialog and downloads.
 (() => {
 	const H = Heroes;
-	const SETTINGS_KEY = 'heroes.v2.settings';
-	const SLOTS_KEY = 'heroes.v2.slots';
+	// v3: settings and data sets saved before the X.P. mantissas (v2) are no longer read.
+	const SETTINGS_KEY = 'heroes.v3.settings';
+	const SLOTS_KEY = 'heroes.v3.slots';
 	const COLORS_KEY = 'heroes.v2.colors';
 
 	const $ = (selector) => document.querySelector(selector);
@@ -109,8 +110,9 @@
 	};
 
 	const program = H.createProgram({
-		settings: H.normalizeSettings(load(SETTINGS_KEY, H.DEFAULT_SETTINGS)),
-		slots: (load(SLOTS_KEY, null) || H.PRESETS).map(H.normalizeSettings),
+		settings: load(SETTINGS_KEY, H.DEFAULT_SETTINGS),
+		// The control panel stores data sets in place, so it gets a copy of the shipped ones.
+		slots: load(SLOTS_KEY, null) ?? structuredClone(H.PRESETS),
 		colors: load(COLORS_KEY, H.DEFAULT_COLORS),
 		now: () => performance.now(),
 		defer: (fn) => requestAnimationFrame(fn),

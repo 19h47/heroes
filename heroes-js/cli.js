@@ -108,8 +108,8 @@ stdout.on('resize', () => {
 // LPT1 is a file: the printer stream, CP437 control codes included, goes to the end of HEROES.PRN. The files
 // hold CP437 bytes, as the original writes them.
 const program = H.createProgram({
-	settings: H.normalizeSettings(stored.settings ?? H.DEFAULT_SETTINGS),
-	slots: (stored.slots ?? H.PRESETS).map(H.normalizeSettings),
+	settings: stored.settings ?? H.DEFAULT_SETTINGS,
+	slots: stored.slots ?? structuredClone(H.PRESETS),
 	colors: stored.colors ?? H.DEFAULT_COLORS,
 	now: () => performance.now(),
 	defer: (fn) => setTimeout(fn, FRAME),
